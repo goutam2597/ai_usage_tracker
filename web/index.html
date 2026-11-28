@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Ledger — local usage &amp; cost</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d10'/%3E%3Cpath d='M8 22V10h3v9h6v3H8zm11 0V10h3v12h-3z' fill='%23c8f751'/%3E%3C/svg%3E">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <div class="mark">AI</div>
+      <div>
+        <div class="brand-name">AI Ledger</div>
+        <div class="brand-sub">local usage · cost</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item is-active" data-tab="overview">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 12h4v5H3zM8 7h4v10H8zM13 3h4v14h-4z"/></svg>
+        Overview
+      </button>
+      <button class="nav-item" data-tab="models">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 3 6v8l7 4 7-4V6l-7-4zm0 2.3 4.6 2.6L10 9.5 5.4 6.9 10 4.3zM5 8.7l4 2.3v4.6l-4-2.3V8.7zm6 6.9V11l4-2.3v4.6l-4 2.3z"/></svg>
+        Models
+      </button>
+      <button class="nav-item" data-tab="tools">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 2a3.5 3.5 0 0 0-1 6.9V18h2v-9.1A3.5 3.5 0 0 0 6.5 2zm0 2a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM13 2v5.2l-2 2V18h2v-8.8l2-2V2h-2z"/></svg>
+        Tools
+      </button>
+      <button class="nav-item" data-tab="sessions">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v2H3zm0 4h14v2H3zm0 4h9v2H3zm0 4h6v2H3z"/></svg>
+        Sessions
+      </button>
+      <button class="nav-item" data-tab="events">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v3H3zm0 5h14v3H3zm0 5h14v3H3z"/></svg>
+        Events
+      </button>
+      <button class="nav-item" data-tab="sources">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2c4.4 0 8 1.6 8 3.5S14.4 9 10 9 2 7.4 2 5.5 5.6 2 10 2zm8 6.2v2.3c0 1.9-3.6 3.5-8 3.5s-8-1.6-8-3.5V8.2c1.6 1.4 4.5 2.3 8 2.3s6.4-.9 8-2.3zm0 5v2.3c0 1.9-3.6 3.5-8 3.5s-8-1.6-8-3.5v-2.3c1.6 1.4 4.5 2.3 8 2.3s6.4-.9 8-2.3z"/></svg>
+        Sources
+      </button>
+    </nav>
+
+    <div class="rail-foot">
+      <div class="scan-meta">
+        <span class="live-dot" id="live-dot"></span>
+        <span id="last-scan">scanning…</span>
+      </div>
+      <button class="btn btn-accent" id="btn-scan">Scan now</button>
+      <div class="rail-note">Reads local logs only.<br>Nothing leaves this PC.</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="titles">
+        <h1 id="page-title">Overview</h1>
+        <p id="page-sub">Loading local usage…</p>
+      </div>
+      <div class="top-actions">
+        <div class="seg" id="presets" role="group" aria-label="Date range">
+          <button data-preset="7">7D</button>
+          <button data-preset="30">30D</button>
+          <button data-preset="90">90D</button>
+          <button data-preset="365">1Y</button>
+          <button data-preset="all" class="is-active">All</button>
+        </div>
+        <button class="btn" id="btn-export" title="Download the filtered rows as CSV">Export</button>
+      </div>
+    </header>
+
+    <section class="filters" aria-label="Filters">
+      <label class="field">
+        <span>From</span>
+        <input type="date" id="f-from">
+      </label>
+      <label class="field">
+        <span>To</span>
+        <input type="date" id="f-to">
+      </label>
+      <label class="field">
+        <span>Tool</span>
+        <select id="f-tool"><option value="">All tools</option></select>
+      </label>
+      <label class="field">
+        <span>Provider</span>
+        <select id="f-provider"><option value="">All providers</option></select>
+      </label>
+      <label class="field">
+        <span>Model</span>
+        <select id="f-model"><option value="">All models</option></select>
+      </label>
+      <button class="btn btn-ghost" id="btn-reset">Reset</button>
+    </section>
+
+    <div id="app-body">
+      <!-- Overview -->
+      <section class="view" id="view-overview">
+        <div class="kpis" id="kpis"></div>
+
+        <div class="grid grid-8-4">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Usage over time</h2>
+                <p class="panel-sub" id="series-sub">Stacked by tool</p>
+              </div>
+              <div class="seg seg-sm" id="metric">
+                <button data-metric="cost" class="is-active">Cost</button>
+                <button data-metric="tokens">Tokens</button>
+                <button data-metric="events">Requests</button>
+              </div>
+            </div>
+            <div class="chart" id="chart-series"></div>
+            <div class="legend" id="legend-series"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Share of spend</h2>
+                <p class="panel-sub">By tool</p>
+              </div>
+            </div>
+            <div class="donut-wrap" id="chart-donut"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-6-6">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Providers</h2>
+                <p class="panel-sub">Where the money goes</p>
+              </div>
+            </div>
+            <div id="chart-providers" class="bars"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Daily activity</h2>
+                <p class="panel-sub" id="heat-sub">Tokens per day</p>
+              </div>
+              <div class="heat-key" aria-hidden="true">
+                <span>less</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>more</span>
+              </div>
+            </div>
+            <div class="heatmap" id="chart-heat"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Top models</h2>
+              <p class="panel-sub" id="models-sub">Ranked by cost, then volume</p>
+            </div>
+            <button class="link-btn" data-goto="models">All models →</button>
+          </div>
+          <div id="tbl-top-models"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent activity</h2>
+              <p class="panel-sub">Latest 12 requests across every tool</p>
+            </div>
+            <button class="link-btn" data-goto="events">All events →</button>
+          </div>
+          <div id="tbl-recent"></div>
+        </div>
+      </section>
+
+      <!-- Models -->
+      <section class="view hidden" id="view-models">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Models</h2>
+              <p class="panel-sub" id="models-count">Every model seen on this PC</p>
+            </div>
+            <input class="search" id="model-search" type="search" placeholder="Filter models…" aria-label="Filter models">
+          </div>
+          <div id="tbl-models"></div>
+        </div>
+      </section>
+
+      <!-- Tools -->
+      <section class="view hidden" id="view-tools">
+        <div class="tool-grid" id="tool-cards"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Tool × model</h2>
+              <p class="panel-sub">Which model each tool actually ran</p>
+            </div>
+          </div>
+          <div id="tbl-tool-models"></div>
+        </div>
+      </section>
+
+      <!-- Sessions -->
+      <section class="view hidden" id="view-sessions">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Sessions</h2>
+              <p class="panel-sub" id="sessions-sub">Grouped by conversation</p>
+            </div>
+          </div>
+          <div id="tbl-sessions"></div>
+        </div>
+      </section>
+
+      <!-- Events -->
+      <section class="view hidden" id="view-events">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Events</h2>
+              <p class="panel-sub" id="events-sub">Newest first</p>
+            </div>
+            <button class="btn btn-ghost" id="btn-more">Load more</button>
+          </div>
+          <div id="tbl-events"></div>
+        </div>
+      </section>
+
+      <!-- Sources -->
+      <section class="view hidden" id="view-sources">
+        <div class="note-strip">
+          Everything below is read from local files on this machine. Tools that keep no
+          token data locally are listed as detected — no numbers are invented for them.
+        </div>
+        <div class="source-grid" id="source-cards"></div>
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Every AI tool detected on this PC</h2>
+              <p class="panel-sub" id="inventory-sub">Scanning known tool locations…</p>
+            </div>
+          </div>
+          <div id="tbl-inventory"></div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <span id="foot-meta">AI Ledger</span>
+      <span>Costs are reported by the tool where available, otherwise estimated from list prices.</span>
+    </footer>
+  </main>
+</div>
+
+<div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/app.js"></script>
+</body>
+</html>

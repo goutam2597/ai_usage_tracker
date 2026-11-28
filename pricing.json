@@ -1,0 +1,52 @@
+{
+  "as_of": "2026-11",
+  "currency": "USD",
+  "unit": 1000000,
+  "note": "List prices per 1M tokens. Used only when a tool does not report cost itself. Cache-read is usually 10% of input, cache-write 125%.",
+  "free_markers": ["-free", "_free", ":free", "free-", "free/", "flash-free", "free-preview"],
+  "local_markers": ["ollama", "lmstudio", "localhost", "llama.cpp"],
+  "rules": [
+    { "match": ["claude-opus-4-5", "claude-opus-4.5", "claude-4.5-opus", "opus-4-5"], "provider": "Anthropic", "input": 5, "output": 25, "cache_read": 0.5, "cache_write": 6.25 },
+    { "match": ["claude-opus-4-6", "claude-opus-4.6", "opus-4-6"], "provider": "Anthropic", "input": 5, "output": 25, "cache_read": 0.5, "cache_write": 6.25 },
+    { "match": ["claude-sonnet-4-6", "claude-sonnet-4.6", "sonnet-4-6"], "provider": "Anthropic", "input": 3, "output": 15, "cache_read": 0.3, "cache_write": 3.75 },
+    { "match": ["claude-sonnet-4-5", "claude-sonnet-4.5", "sonnet-4-5"], "provider": "Anthropic", "input": 3, "output": 15, "cache_read": 0.3, "cache_write": 3.75 },
+    { "match": ["claude-haiku-4-5", "haiku-4-5"], "provider": "Anthropic", "input": 1, "output": 5, "cache_read": 0.1, "cache_write": 1.25 },
+    { "match": ["claude-opus-4-1", "claude-opus-4", "opus-4"], "provider": "Anthropic", "input": 15, "output": 75, "cache_read": 1.5, "cache_write": 18.75 },
+    { "match": ["claude-3-7-sonnet", "claude-3.7-sonnet"], "provider": "Anthropic", "input": 3, "output": 15, "cache_read": 0.3, "cache_write": 3.75 },
+    { "match": ["claude-3-5-sonnet", "claude-3.5-sonnet"], "provider": "Anthropic", "input": 3, "output": 15, "cache_read": 0.3, "cache_write": 3.75 },
+    { "match": ["claude-3-5-haiku", "claude-3.5-haiku"], "provider": "Anthropic", "input": 0.8, "output": 4, "cache_read": 0.08, "cache_write": 1 },
+
+    { "match": ["gpt-5.6-sol", "gpt-5.6"], "provider": "OpenAI", "input": 1.25, "output": 10, "cache_read": 0.125, "cache_write": 0 },
+    { "match": ["gpt-5.5"], "provider": "OpenAI", "input": 1.25, "output": 10, "cache_read": 0.125, "cache_write": 0 },
+    { "match": ["gpt-5.4"], "provider": "OpenAI", "input": 1.25, "output": 10, "cache_read": 0.125, "cache_write": 0 },
+    { "match": ["gpt-5.1"], "provider": "OpenAI", "input": 1.25, "output": 10, "cache_read": 0.125, "cache_write": 0 },
+    { "match": ["gpt-5-mini", "gpt-5-nano"], "provider": "OpenAI", "input": 0.25, "output": 2, "cache_read": 0.025, "cache_write": 0 },
+    { "match": ["gpt-5"], "provider": "OpenAI", "input": 1.25, "output": 10, "cache_read": 0.125, "cache_write": 0 },
+    { "match": ["gpt-4.1-mini"], "provider": "OpenAI", "input": 0.4, "output": 1.6, "cache_read": 0.1, "cache_write": 0 },
+    { "match": ["gpt-4.1"], "provider": "OpenAI", "input": 2, "output": 8, "cache_read": 0.5, "cache_write": 0 },
+    { "match": ["gpt-4o-mini"], "provider": "OpenAI", "input": 0.15, "output": 0.6, "cache_read": 0.075, "cache_write": 0 },
+    { "match": ["gpt-4o"], "provider": "OpenAI", "input": 2.5, "output": 10, "cache_read": 1.25, "cache_write": 0 },
+    { "match": ["o4-mini"], "provider": "OpenAI", "input": 1.1, "output": 4.4, "cache_read": 0.275, "cache_write": 0 },
+    { "match": ["o3-mini"], "provider": "OpenAI", "input": 1.1, "output": 4.4, "cache_read": 0.55, "cache_write": 0 },
+    { "match": ["o3"], "provider": "OpenAI", "input": 2, "output": 8, "cache_read": 0.5, "cache_write": 0 },
+
+    { "match": ["gemini-3-pro", "gemini-3.0-pro"], "provider": "Google", "input": 2, "output": 12, "cache_read": 0.2, "cache_write": 0 },
+    { "match": ["gemini-3.8-flash", "gemini-3-flash", "gemini-3.0-flash"], "provider": "Google", "input": 0.3, "output": 2.5, "cache_read": 0.03, "cache_write": 0 },
+    { "match": ["gemini-2.5-pro"], "provider": "Google", "input": 1.25, "output": 10, "cache_read": 0.31, "cache_write": 0 },
+    { "match": ["gemini-2.5-flash"], "provider": "Google", "input": 0.3, "output": 2.5, "cache_read": 0.075, "cache_write": 0 },
+    { "match": ["gemini-4-hydrogen"], "provider": "Google", "input": 1.25, "output": 10, "cache_read": 0.31, "cache_write": 0 },
+
+    { "match": ["glm-5.3", "glm-5-3", "glm-5.2", "glm-5-2", "glm-5.1", "glm-5"], "provider": "Z.ai", "input": 0.6, "output": 2.2, "cache_read": 0.11, "cache_write": 0 },
+    { "match": ["glm-4.6", "glm-4-6"], "provider": "Z.ai", "input": 0.6, "output": 2.2, "cache_read": 0.11, "cache_write": 0 },
+
+    { "match": ["deepseek-v4-pro", "deepseek-v4.1-pro"], "provider": "DeepSeek", "input": 0.6, "output": 2.2, "cache_read": 0.15, "cache_write": 0 },
+    { "match": ["deepseek-v4-flash", "deepseek-v4.1-flash"], "provider": "DeepSeek", "input": 0.28, "output": 0.42, "cache_read": 0.028, "cache_write": 0 },
+    { "match": ["deepseek-v3.2", "deepseek-v3"], "provider": "DeepSeek", "input": 0.28, "output": 0.42, "cache_read": 0.028, "cache_write": 0 },
+
+    { "match": ["kimi-k2.7", "kimi-k2.5", "kimi-k2"], "provider": "Moonshot", "input": 0.6, "output": 2.5, "cache_read": 0.15, "cache_write": 0 },
+    { "match": ["qwen3-coder", "qwen3.7", "qwen3.6", "qwen3.5"], "provider": "Alibaba", "input": 0.3, "output": 1.2, "cache_read": 0.05, "cache_write": 0 },
+    { "match": ["minimax-m3", "minimax-m2"], "provider": "MiniMax", "input": 0.3, "output": 1.2, "cache_read": 0.03, "cache_write": 0 },
+    { "match": ["grok-5", "grok-4"], "provider": "xAI", "input": 3, "output": 15, "cache_read": 0.75, "cache_write": 0 },
+    { "match": ["mistral-large", "mistral-medium"], "provider": "Mistral", "input": 2, "output": 6, "cache_read": 0.2, "cache_write": 0 }
+  ]
+}
