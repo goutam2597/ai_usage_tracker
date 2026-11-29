@@ -15,8 +15,13 @@ cd /d E:\ai_usage
 python -m tracker serve --open
 ```
 
-The first scan takes a few seconds. The dashboard refreshes every 60 seconds and
-re-scans the tool logs every 5 minutes.
+The first scan takes a few seconds. The dashboard receives live updates over a
+WebSocket. Changes to a tracked tool's local store (a new session, a new
+request) are picked up by a filesystem watcher and pushed to the dashboard
+within a second or two — no manual refresh, no waiting on a timer. A
+5-minute periodic rescan still runs underneath as a safety net for stores a
+watcher can't see (e.g. something written while the dashboard was offline),
+but it is no longer what makes the UI feel live.
 
 ### CLI
 
@@ -97,7 +102,7 @@ edit `pricing.json` and re-scan.
 - **Sources** — what was found, what is missing, and why, plus the full-PC tool
   inventory: every AI tool detected on this machine with status, size and last activity.
 
-Filters: date range (7D/30D/90D/1Y/All or custom), tool, provider, model. **Export**
+Filters: date range (Today/7D/30D/90D/1Y/All or custom), tool, provider, model. **Export**
 downloads the filtered rows as CSV.
 
 ## Files
@@ -111,7 +116,7 @@ E:\ai_usage\
     collectors.py       one read-only collector per tool
     registry.py         full-PC tool registry + inventory scan
     scan.py             scan orchestration + source status
-    server.py           stdlib HTTP server + JSON API
+    server.py           stdlib HTTP + WebSocket server + JSON API
     cli.py              scan / serve / stats
   web\
     index.html          dashboard shell
@@ -122,7 +127,7 @@ E:\ai_usage\
 ```
 
 API: `GET /api/health`, `/api/overview`, `/api/sessions`, `/api/events`,
-`/api/export.csv`; `POST /api/scan`.
+`/api/export.csv`; `POST /api/scan`; `WS /ws` for live pushed updates.
 
 ## Adding a tool or a price
 

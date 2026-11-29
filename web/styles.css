@@ -92,7 +92,10 @@ a { color: var(--accent); text-decoration: none; }
 
 .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 12px 6px 0; }
 .scan-meta { display: flex; align-items: center; gap: 7px; color: var(--dim); font-size: 11px; }
-.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(200,247,81,.10); }
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(200,247,81,.10); transition: background 160ms ease, box-shadow 160ms ease; }
+.live-dot.is-off { background: #59636f; box-shadow: 0 0 0 3px rgba(89,99,111,.12); }
+.live-dot.is-busy { background: #f2a65a; box-shadow: 0 0 0 3px rgba(242,166,90,.16); animation: live-pulse 1.2s ease-in-out infinite; }
+@keyframes live-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
 .rail-note { color: #4f5866; font-size: 10.5px; line-height: 1.5; }
 
 /* ---------------------------------------------------------------- buttons */

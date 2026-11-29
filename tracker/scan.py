@@ -67,8 +67,13 @@ def scan(verbose: bool = True) -> dict:
         print(f"\n  inventory: {inv['found']} AI tools found on this PC "
               f"({inv['tracked']} tracked, {inv['known'] - inv['found']} known but not installed)", flush=True)
 
-    total = con.execute("SELECT COUNT(*) FROM usage_event").fetchone()[0]
-    cost = con.execute("SELECT COALESCE(SUM(cost_usd),0) FROM usage_event").fetchone()[0]
+    row = con.execute("""
+        SELECT COUNT(*) n, COALESCE(SUM(cost_usd),0) c,
+               COALESCE(SUM(input_tokens + output_tokens + reasoning_tokens
+                            + cache_read_tokens + cache_write_tokens), 0) t
+        FROM usage_event
+    """).fetchone()
+    total, cost, tokens = row["n"], row["c"], row["t"]
     set_meta(con, "tools_found", inv["found"])
     set_meta(con, "tools_tracked", inv["tracked"])
     set_meta(con, "tools_known", inv["known"])
@@ -84,6 +89,7 @@ def scan(verbose: bool = True) -> dict:
     summary["seconds"] = round(time.time() - started, 2)
     summary["total_events"] = total
     summary["total_cost"] = round(float(cost), 6)
+    summary["total_tokens"] = int(tokens)
     if verbose:
         print(f"\n  {total:,} events  |  ${float(cost):,.2f} tracked  |  "
               f"{summary['seconds']}s  |  {DB_PATH}", flush=True)

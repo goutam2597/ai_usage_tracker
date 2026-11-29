@@ -26,8 +26,8 @@
 
   const state = {
     tab: "overview",
-    preset: "all",
-    from: null, to: null,
+    preset: "1",
+    from: isoLocal(new Date()), to: isoLocal(new Date()),
     tool: "", provider: "", model: "",
     metric: "cost",
     hiddenTools: new Set(),
@@ -38,6 +38,7 @@
     eventsOffset: 0,
     eventsTotalLoaded: 0,
     loading: false,
+    dataStamp: "",
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -164,6 +165,72 @@
     return res.json();
   }
 
+  // ---------------------------------------------------------------- live updates
+  let ws = null;
+  let wsFilters = null;
+  let wsRetry = 0;
+  let wsTimer = null;
+
+  function setLive(kind, title) {
+    const dot = $("#live-dot");
+    if (!dot) return;
+    dot.classList.toggle("is-off", kind === "off");
+    dot.classList.toggle("is-busy", kind === "busy");
+    dot.title = title || "";
+  }
+
+  function wsSubscribe(force) {
+    if (!ws || ws.readyState !== WebSocket.OPEN) return;
+    const params = qs();
+    if (!force && params === wsFilters) return;
+    wsFilters = params;
+    try {
+      ws.send(JSON.stringify({ type: "filters", params }));
+    } catch (e) { /* the next reconnect resubscribes */ }
+  }
+
+  function connectWS() {
+    clearTimeout(wsTimer);
+    if (!("WebSocket" in window)) {
+      setLive("off", "live updates unavailable");
+      return;
+    }
+    if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(`${proto}//${location.host}/ws?${qs()}`);
+    ws.onopen = () => {
+      wsRetry = 0;
+      setLive("on", "live · connected");
+      wsSubscribe(true);
+    };
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch (e) { return; }
+      if (msg.type === "overview" && msg.data) {
+        // ignore a push computed for filters the user has already moved away from
+        if (msg.params !== undefined && msg.params !== wsFilters && msg.params !== qs()) return;
+        applyData(msg.data);
+      } else if (msg.type === "scan") {
+        if (msg.state === "started") {
+          setLive("busy", "scanning tool logs…");
+          $("#last-scan").textContent = "scanning…";
+        } else if (msg.state === "error") {
+          setLive("on", "live · last scan failed");
+        } else {
+          setLive("on", "live · connected");
+        }
+      }
+    };
+    ws.onclose = () => {
+      setLive("off", "live updates offline — reconnecting…");
+      const delay = Math.min(15000, 1000 * Math.pow(2, Math.min(wsRetry++, 4)));
+      wsTimer = setTimeout(connectWS, delay);
+    };
+    ws.onerror = () => {
+      try { ws.close(); } catch (e) { /* ignore */ }
+    };
+  }
+
   // ---------------------------------------------------------------- tooltip
   const tip = $("#tooltip");
   function showTip(html, x, y) {
@@ -189,21 +256,29 @@
   }
 
   // ---------------------------------------------------------------- data load
+  function applyData(data) {
+    const stamp = (data.meta && data.meta.generated_at) || "";
+    if (stamp && state.dataStamp && stamp <= state.dataStamp) return;
+    state.dataStamp = stamp || state.dataStamp;
+    state.data = data;
+    state.from = data.range.from;
+    state.to = data.range.to;
+    syncInputs();
+    populateFacets();
+    renderAll();
+    const scan = data.meta && data.meta.last_scan;
+    $("#last-scan").textContent = scan ? "scanned " + new Date(scan).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "not scanned";
+    $("#foot-meta").textContent = `AI Ledger v${(data.meta && data.meta.version) || "1.0"} · ${fmtInt(data.totals.events)} requests · ${(data.sources || []).length} sources · ${(data.inventory || []).length} tools detected · pricing ${(data.meta && data.meta.pricing_as_of) || "n/a"}`;
+  }
+
   async function load() {
+    wsSubscribe();
     if (state.loading) return;
     state.loading = true;
     document.body.style.cursor = "progress";
     try {
       const data = await api("/api/overview?" + qs());
-      state.data = data;
-      state.from = data.range.from;
-      state.to = data.range.to;
-      syncInputs();
-      populateFacets();
-      renderAll();
-      const scan = data.meta && data.meta.last_scan;
-      $("#last-scan").textContent = scan ? "scanned " + new Date(scan).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" }) : "not scanned";
-      $("#foot-meta").textContent = `AI Ledger v${(data.meta && data.meta.version) || "1.0"} · ${fmtInt(data.totals.events)} requests · ${(data.sources || []).length} sources · ${(data.inventory || []).length} tools detected · pricing ${(data.meta && data.meta.pricing_as_of) || "n/a"}`;
+      applyData(data);
     } catch (err) {
       toast("Could not load usage: " + err.message, true);
     } finally {
@@ -987,13 +1062,18 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && state.data) load();
+      if (document.hidden) return;
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        connectWS();
+        if (state.data) load();
+      }
     });
-    setInterval(() => { if (!document.hidden && state.data && !state.loading) load(); }, 60000);
   }
 
   // ---------------------------------------------------------------- init
   bind();
+  setLive("off", "connecting…");
+  connectWS();
   const initialTab = (location.hash || "").replace(/^#/, "");
   if (TITLES[initialTab]) setTab(initialTab);
   window.addEventListener("hashchange", () => {

@@ -1,3 +1,20 @@
+Scanning local AI tool stores ...
+  [ok  ] OpenCode        2,783 events   0.42s  2,783 assistant messages
+  [ok  ] Claude Code     3,377 events   1.52s  3,377 assistant calls across 13 transcripts; 1 resumed transcript(s) folded into their continuation; USD cost reported by 7 session(s), split across messages by token weight
+  [ok  ] Kilo Code         241 events   0.06s  241 assistant messages
+  [ok  ] Copilot CLI       178 events   0.02s  178 usage events (subscription, cost not billed per token)
+  [none] Codex CLI           0 events   0.34s  no threads stored (Codex has no session history on this PC)
+  [part] Antigravity         0 events   0.53s  65 conversations / 1,849 steps found, but Antigravity stores turn data as protobuf without token counts
+  [none] Cline               0 events   0.01s  installed, but no CLI sessions recorded (no token data)
+  [ok  ] ZCode          12,243 events   1.75s  12,243 model requests across 135 sessions (360 zero-token rows skipped)
+  [ok  ] DeepAI Code     2,172 events   0.33s  2,172 assistant calls across 10 session file(s); cost reported as $0 by the service
+  [none] Omniroute           0 events   0.01s  no routed calls with tokens logged (app keeps 7-day retention)
+  [ok  ] Vibe                7 events   0.00s  7 session(s) with full token totals; per-action journal detail rotates, so sessions are the unit tracked
+
+  inventory: 71 AI tools found on this PC (7 tracked, 0 known but not installed)
+
+  21,001 events  |  $595.41 tracked  |  17.05s  |  E:\ai_usage\data\ai_usage.db
+  watching 19 tool store directories for live updates
 
   AI Usage Tracker  ->  http://127.0.0.1:8787/
   DB: E:\ai_usage\data\ai_usage.db
